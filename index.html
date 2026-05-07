@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - MOD Aduana Incoterms py</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { 
+            color: var(--texto-secundario); 
+            font-size: 0.9rem; 
+            line-height: 1.5; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { 
+            font-size: 1.1rem; 
+            color: var(--texto-secundario); 
+            margin-bottom: 30px; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo: Aduana Incoterms - Paraguay</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">En este bloque se trabajan conceptos básicos de Aduana, Incoterms, clasificación, valoración y barreras del comercio exterior.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">En este bloque se analizan funciones aduaneras, responsabilidades comerciales, clasificación, valoración y restricciones del comercio exterior.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">En este bloque se aplican situaciones relacionadas con Aduana, Incoterms, clasificación, valoración y barreras comerciales.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">En este bloque se aplican procedimientos sobre Incoterms, clasificación, valoración y barreras.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Función del sistema aduanero',
+                    title: 'Rol de la Aduana en el comercio exterior',
+                    instruction: 'Explica cuál es la función principal de la Aduana',
+                    tutor: 'Incluye fiscalización, tributos y legislación',
+                    explanation: 'La Aduana controla la entrada y salida de mercaderías, aplica la legislación y recauda tributos del comercio exterior.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['aduana', 'controla', 'entrada', 'salida', 'mercaderias', 'legislacion', 'tributos'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Potestad aduanera',
+                    title: 'Atribuciones de la autoridad aduanera',
+                    instruction: 'Describe qué se entiende por potestad aduanera según la normativa.',
+                    tutor: 'Relaciona funciones y sanciones',
+                    explanation: 'La potestad aduanera es el conjunto de atribuciones para aplicar la legislación, controlar operaciones y determinar tributos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['potestad', 'conjunto', 'atribuciones', 'legislacion', 'controlar', 'tributos'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Funciones de la Aduana',
+                    title: 'Actividades que realiza el organismo aduanero',
+                    instruction: 'Marca las funciones que corresponden a la Aduana.',
+                    items: [
+                        { text: 'Recaudar tributos', correct: true },
+                        { text: 'Fiscalizar mercaderías', correct: true },
+                        { text: 'Emitir documentos civiles', correct: false },
+                        { text: 'Autorizar despachos', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Busca tareas relacionadas con importación y exportación',
+                    explanation: 'La Aduana recauda tributos, fiscaliza operaciones y autoriza el despacho de mercaderías.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Concepto de Incoterms',
+                    title: 'Uso de los términos internacionales de comercio',
+                    instruction: 'Explica para qué se utilizan los Incoterms en una operación internacional.',
+                    tutor: 'Piensa en responsabilidades',
+                    explanation: 'Los Incoterms establecen responsabilidades, costos y riesgos entre comprador y vendedor en el transporte internacional.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['incoterms', 'responsabilidades', 'costos', 'riesgos', 'comprador', 'vendedor'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Elementos que definen los Incoterms',
+                    title: 'Responsabilidades en la operación comercial',
+                    instruction: 'Completar la frase<br><br>Los Incoterms indican quién paga ______, quién asume ______ y dónde se realiza la ______.',
+                    blanks: ['gastos', 'riesgos', 'entrega'],
+                    tutor: 'Son tres aspectos básicos del comercio exterior',
+                    explanation: 'Los Incoterms determinan gastos, riesgos y lugar de entrega en la operación internacional.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Clasificación de Incoterms',
+                    title: 'Grupos de términos comerciales',
+                    instruction: 'Explica cómo se agrupan los Incoterms según el lugar de entrega.',
+                    tutor: 'Son cuatro grupos',
+                    explanation: 'Los Incoterms se agrupan en E, F, C y D según el lugar de entrega y el nivel de responsabilidad.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['agrupan', 'entrega', 'nivel', 'responsabilidad'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Características del grupo E',
+                    title: 'Obligaciones del vendedor en EXW',
+                    instruction: 'Selecciona características del grupo E.',
+                    items: [
+                        { text: 'Entrega en origen', correct: true },
+                        { text: 'Menor obligación del vendedor', correct: true },
+                        { text: 'Transporte incluido', correct: false },
+                        { text: 'Comprador asume riesgos', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Es el término con menos obligación del vendedor',
+                    explanation: 'En EXW el vendedor entrega en origen y el comprador asume gastos y riesgos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Clasificación arancelaria',
+                    title: 'Función de la Nomenclatura',
+                    instruction: 'Explica para qué sirve la Nomenclatura Común del Mercosur.',
+                    tutor: 'Relaciona con tributos',
+                    explanation: 'La NCM clasifica mercaderías para aplicar tributos, normas y controles en el comercio exterior.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['ncm', 'clasifica', 'mercaderias', 'aplicar', 'tributos', 'controles'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Sistema de clasificación',
+                    title: 'Uso de la posición arancelaria',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Cada producto tiene una única posición arancelaria', color: 'green' },
+                        { text: 'Todos los productos usan el mismo código', color: 'red' },
+                        { text: 'La clasificación permite aplicar tributos', color: 'green' },
+                        { text: 'La nomenclatura no influye en la importación', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Observa la relación entre código y tributo',
+                    explanation: 'La posición arancelaria identifica la mercadería y permite aplicar impuestos y controles.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Barreras comerciales',
+                    title: 'Concepto de arancel',
+                    instruction: 'Explica qué son las barreras arancelarias en el comercio exterior.',
+                    tutor: 'Relaciona con precio',
+                    explanation: 'Las barreras arancelarias son impuestos aplicados a importaciones o exportaciones para controlar el comercio.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['barreras', 'arancelarias', 'impuestos', 'importaciones', 'exportaciones', 'controlar'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Control del comercio exterior',
+                    title: 'Necesidad del control aduanero',
+                    instruction: 'Analiza por qué el Estado necesita controlar el ingreso y salida de mercaderías.',
+                    tutor: 'Relaciona con fiscalización',
+                    explanation: 'El control permite recaudar tributos, evitar contrabando y proteger la economía y la seguridad del país.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['control', 'recaudar', 'tributos', 'evitar', 'contrabando', 'proteger'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Acuerdos comerciales',
+                    title: 'Importancia de los Incoterms',
+                    instruction: 'Explica por qué los Incoterms reducen conflictos entre comprador y vendedor.',
+                    tutor: 'Piensa en acuerdos previos',
+                    explanation: 'Los Incoterms establecen responsabilidades claras sobre gastos, riesgos y entrega, evitando discusiones.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['incoterms', 'establecen', 'responsabilidades', 'gastos', 'riesgos', 'entrega'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Diferencias entre grupos Incoterms',
+                    title: 'Elementos que cambian según el término',
+                    instruction: 'Marca los factores que cambian entre Incoterms.',
+                    items: [
+                        { text: 'Lugar de entrega', correct: true },
+                        { text: 'Distribución de gastos', correct: true },
+                        { text: 'Transferencia de riesgo', correct: true },
+                        { text: 'Idioma del contrato', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Son aspectos del transporte',
+                    explanation: 'Los Incoterms definen lugar de entrega, gastos y riesgos en la operación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Importancia de la clasificación',
+                    title: 'Consecuencias de clasificar mal',
+                    instruction: 'Explica por qué una clasificación incorrecta puede generar problemas en la importación.',
+                    tutor: 'Relaciona con impuestos',
+                    explanation: 'Una clasificación incorrecta puede cambiar los tributos o generar sanciones aduaneras.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['clasificacion', 'incorrecta', 'cambiar', 'tributos', 'generar', 'sanciones'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Estructura de la NCM',
+                    title: 'Niveles de la nomenclatura',
+                    instruction: 'Completar la frase<br><br>El capítulo tiene ____ dígitos, la partida tiene ____ dígitos y la subpartida tiene ____ dígitos.',
+                    blanks: ['2', '4', '6'],
+                    tutor: 'Va aumentando de dos en dos',
+                    explanation: 'La nomenclatura se organiza por capítulos, partidas y subpartidas para clasificar mercaderías.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Valoración aduanera',
+                    title: 'Determinación del valor',
+                    instruction: 'Explica por qué es necesario valorar la mercadería en la importación.',
+                    tutor: 'Base de impuestos',
+                    explanation: 'La valoración determina el valor en aduana sobre el cual se calculan los tributos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['valoracion', 'determina', 'valor', 'aduana', 'calculan', 'tributos'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Métodos de valoración',
+                    title: 'Formas de calcular el valor',
+                    instruction: 'Selecciona métodos de valoración aduanera.',
+                    items: [
+                        { text: 'Valor de transacción', correct: true },
+                        { text: 'Mercadería idéntica', correct: true },
+                        { text: 'Precio estimado libre', correct: false },
+                        { text: 'Reconstruido', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Son métodos definidos por normas',
+                    explanation: 'La valoración se realiza con métodos establecidos por la OMC.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Función de los aranceles',
+                    title: 'Efecto sobre el comercio',
+                    instruction: 'Explica cómo influyen los aranceles en el precio de los productos importados.',
+                    tutor: 'Piensa en costo final',
+                    explanation: 'Los aranceles aumentan el precio de los productos importados y protegen la producción nacional.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['aranceles', 'aumentan', 'precio', 'productos', 'importados', 'protegen'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Restricciones comerciales',
+                    title: 'Barreras no arancelarias',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Las barreras no arancelarias no son impuestos', color: 'green' },
+                        { text: 'Las licencias de importación son aranceles', color: 'red' },
+                        { text: 'Las restricciones sanitarias pueden limitar importaciones', color: 'green' },
+                        { text: 'Las barreras no arancelarias no afectan el comercio', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'No todas las restricciones son impuestos',
+                    explanation: 'Las barreras no arancelarias son medidas administrativas o técnicas que limitan el comercio.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Protección económica',
+                    title: 'Uso de barreras comerciales',
+                    instruction: 'Relaciona las barreras arancelarias y no arancelarias con la protección de la producción nacional.',
+                    tutor: 'Piensa en competencia',
+                    explanation: 'Las barreras limitan importaciones para proteger la producción nacional y controlar el mercado.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['barreras', 'limitan', 'importaciones', 'proteger', 'produccion', 'controlar'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Control aduanero',
+                    title: 'Verificación de mercaderías',
+                    instruction: 'Un importador intenta ingresar mercadería sin declarar su contenido. Explica qué función debe cumplir la Aduana en esta situación.',
+                    tutor: 'Relaciona con potestad aduanera',
+                    explanation: 'La Aduana debe fiscalizar la mercadería, aplicar la legislación y determinar los tributos correspondientes.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['aduana', 'fiscalizar', 'mercaderia', 'aplicar', 'legislacion', 'determinar', 'tributos'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Responsabilidad en Incoterms',
+                    title: 'Obligaciones del vendedor',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'En EXW el vendedor tiene la menor responsabilidad', color: 'green' },
+                        { text: 'En DDP el comprador paga todos los gastos', color: 'red' },
+                        { text: 'En CIF el vendedor paga seguro', color: 'green' },
+                        { text: 'En FOB el vendedor no entrega la mercadería', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Observa quién paga y quién asume el riesgo',
+                    explanation: 'Los Incoterms determinan responsabilidades según el punto de entrega.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Clasificación incorrecta',
+                    title: 'Error en posición arancelaria',
+                    instruction: 'Un exportador declara un código NCM equivocado. Explica qué problema puede generar.',
+                    tutor: 'Relaciona con impuestos',
+                    explanation: 'Un código incorrecto puede generar tributos erróneos o sanciones aduaneras.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['codigo', 'incorrecto', 'generar', 'tributos', 'erroneos', 'sanciones'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Funciones aduaneras',
+                    title: 'Acciones ante irregularidades',
+                    instruction: 'Selecciona acciones que puede realizar la Aduana.',
+                    items: [
+                        { text: 'Fiscalizar mercaderías', correct: true },
+                        { text: 'Aplicar sanciones', correct: true },
+                        { text: 'Determinar tributos', correct: true },
+                        { text: 'Firmar contratos privados', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Busca funciones legales',
+                    explanation: 'La Aduana controla operaciones, aplica sanciones y determina tributos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Documentación comercial',
+                    title: 'Uso de la factura en aduana',
+                    instruction: 'Un importador presenta documentación incompleta. Explica por qué la factura comercial es necesaria para el despacho.',
+                    tutor: 'Relaciona con control',
+                    explanation: 'La factura permite verificar el valor, origen y características de la mercadería para el control aduanero.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['factura', 'permite', 'verificar', 'valor', 'origen', 'caracteristicas'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Métodos de valoración',
+                    title: 'Aplicación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El valor de transacción usa la factura comercial', color: 'green' },
+                        { text: 'El método reconstruido usa costos inventados', color: 'red' },
+                        { text: 'Mercaderías idénticas usan valores similares', color: 'green' },
+                        { text: 'La valoración no influye en tributos', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La valoración determina impuestos',
+                    explanation: 'Los métodos de valoración establecen el valor sobre el cual se calculan tributos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Barreras comerciales',
+                    title: 'Protección del mercado',
+                    instruction: 'Un país aumenta aranceles a productos extranjeros. Explica el motivo.',
+                    tutor: 'Defensa nacional',
+                    explanation: 'Los aranceles protegen la producción nacional y controlan el ingreso de productos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['aranceles', 'protegen', 'produccion', 'nacional', 'controlan', 'ingreso'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Barreras no arancelarias',
+                    title: 'Restricciones al comercio',
+                    instruction: 'Marca medidas no arancelarias.',
+                    items: [
+                        { text: 'Licencias de importación', correct: true },
+                        { text: 'Restricciones sanitarias', correct: true },
+                        { text: 'Impuesto aduanero', correct: false },
+                        { text: 'Precios de referencia', correct: true }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'No son impuestos',
+                    explanation: 'Las barreras no arancelarias limitan el comercio sin usar aranceles.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Uso de Incoterms',
+                    title: 'Elección del término',
+                    instruction: 'Una empresa quiere menor responsabilidad. Indica qué tipo de Incoterm conviene.',
+                    tutor: 'Grupo E',
+                    explanation: 'Conviene EXW porque el vendedor tiene la menor obligación.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['conviene', 'vendedor', 'menor', 'obligacion'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Operaciones de comercio exterior',
+                    title: 'Intervención de la Aduana',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La Aduana controla ingreso y egreso de mercaderías', color: 'green' },
+                        { text: 'La Aduana solo controla exportaciones', color: 'red' },
+                        { text: 'La Aduana aplica legislación aduanera', color: 'green' },
+                        { text: 'La Aduana no puede aplicar sanciones', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Piensa en control y fiscalización',
+                    explanation: 'La Aduana controla operaciones y aplica la legislación del comercio exterior.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Pasos en importación',
+                    title: 'Procedimiento aduanero',
+                    instruction: 'Selecciona pasos del control aduanero.',
+                    items: [
+                        { text: 'Clasificar mercadería', correct: true },
+                        { text: 'Valorar producto', correct: true },
+                        { text: 'Controlar ingreso', correct: true },
+                        { text: 'Firmar contrato privado', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Relaciona con Aduana',
+                    explanation: 'La Aduana clasifica, valora y controla mercaderías.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Aplicación de Incoterms',
+                    title: 'Determinar responsabilidades',
+                    instruction: 'Explica qué debe definirse antes de elegir un Incoterm.',
+                    tutor: 'Tres aspectos',
+                    explanation: 'Debe definirse quién paga gastos, quién asume riesgos y dónde se entrega.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['definirse', 'paga', 'gastos', 'asume', 'riesgos', 'entrega'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Valor en Aduana',
+                    title: 'Base de cálculo',
+                    instruction: 'Completar la frase<br><br>En importación se usa valor ______ y en exportación valor ______.',
+                    blanks: ['CIF', 'FOB'],
+                    tutor: 'Importación incluye seguro',
+                    explanation: 'Importación usa CIF y exportación usa FOB.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Tributos aduaneros',
+                    title: 'Tipos de derechos de importación',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El derecho específico se calcula por unidad', color: 'green' },
+                        { text: 'El derecho ad valorem se calcula en porcentaje', color: 'green' },
+                        { text: 'Los tributos no dependen del valor', color: 'red' },
+                        { text: 'Los derechos se aplican en importación', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Observa cómo se calcula el impuesto',
+                    explanation: 'Los tributos pueden calcularse por porcentaje o por cantidad.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Nomenclatura',
+                    title: 'Identificación del producto',
+                    instruction: 'Explica por qué cada producto debe tener una posición arancelaria.',
+                    tutor: 'Relación con impuestos',
+                    explanation: 'El código permite aplicar tributos y normas correctamente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['codigo', 'permite', 'aplicar', 'tributos', 'normas', 'correctamente'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Métodos de valoración',
+                    title: 'Formas de calcular valor',
+                    instruction: 'Selecciona métodos válidos.',
+                    items: [
+                        { text: 'Transacción', correct: true },
+                        { text: 'Idénticas', correct: true },
+                        { text: 'Similares', correct: true },
+                        { text: 'Inventado', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Métodos oficiales',
+                    explanation: 'La valoración usa métodos definidos por la OMC.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Barreras no arancelarias',
+                    title: 'Control administrativo',
+                    instruction: 'Explica cómo las licencias de importación limitan el comercio.',
+                    tutor: 'Autorización previa',
+                    explanation: 'Las licencias controlan el ingreso de mercaderías antes de importar.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['licencias', 'controlan', 'ingreso', 'mercaderias', 'importar'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Incoterms marítimos',
+                    title: 'Uso correcto',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'FOB es marítimo', color: 'green' },
+                        { text: 'CIF es marítimo', color: 'green' },
+                        { text: 'EXW es marítimo obligatorio', color: 'red' },
+                        { text: 'FAS es marítimo', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Observa transporte',
+                    explanation: 'Algunos Incoterms son solo marítimos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control documental',
+                    title: 'Importancia del despacho',
+                    instruction: 'Explica por qué el despacho aduanero es obligatorio antes de retirar la mercadería.',
+                    tutor: 'Relaciona con legalidad',
+                    explanation: 'El despacho verifica documentación, tributos y normas antes de autorizar el retiro.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['despacho', 'verifica', 'documentacion', 'tributos', 'normas', 'autorizar'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Medidas comerciales',
+                    title: 'Tipos de barreras',
+                    instruction: 'Marca barreras comerciales.',
+                    items: [
+                        { text: 'Arancel', correct: true },
+                        { text: 'Licencia', correct: true },
+                        { text: 'Restricción sanitaria', correct: true },
+                        { text: 'Seguro privado', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Limitan comercio',
+                    explanation: 'Las barreras controlan el ingreso de mercaderías.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                let usedAnswers = [];
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value.trim());
+                    if (v.length > 0) {
+                        if (data.anyOrder) {
+                            const matchedIdx = data.blanks.findIndex((ans, idx) => {
+                                if (usedAnswers.includes(idx)) return false;
+                                const normAns = normalizar(ans.trim());
+                                return (normAns === v || (v.length > 1 && normAns.startsWith(v.slice(0, Math.max(2, Math.min(v.length, normAns.length))))));
+                            });
+                            if (matchedIdx !== -1) {
+                                hits++;
+                                usedAnswers.push(matchedIdx);
+                            }
+                        } else {
+                            const ans = normalizar(inp.dataset.ans.trim());
+                            if (ans === v || (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length)))))) {
+                                hits++;
+                            }
+                        }
+                    }
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
